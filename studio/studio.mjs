@@ -8,7 +8,7 @@ import { initPanels } from './panels.mjs';
 import { makeCapture } from './capture.mjs';
 import { makeInspect } from './inspect.mjs';
 import { makeInput } from './input.mjs';
-import { pathView, packKeys } from './path.mjs';
+import { pathView } from './path.mjs';
 
 const $ = (s) => document.querySelector(s);
 const canvas = $('#sky');
@@ -34,7 +34,7 @@ const ctx = {
   sceneOptions: () => sceneOptions(state),
   currentView: () => rig.view,
   lightAngles: () => lighting[state.lighting],
-  encodeState: () => encodeHash(state, rig.view, packKeys(path.keys), path.dur, path.loop),
+  encodeState: () => encodeHash(state, rig.view, path.keys, path.dur, path.loop),
 };
 
 const sheets = makeSheets({
@@ -174,6 +174,7 @@ function viewForFrame() {
 }
 
 function render() {
+  if (ctx.suspendRender) return; // 오프라인 프레임 렌더링 등 검증용
   engine.draw(sceneOptions(state), viewForFrame(), ctx.time, {
     quality: ctx.paused ? 2 : 0,
     accumulate: !skipAccum,
@@ -181,8 +182,10 @@ function render() {
   skipAccum = false;
 }
 
+// ?res=0.5 처럼 해상도 배율을 강제할 수 있다(저사양 기기·검증용).
+const RES_OVERRIDE = parseFloat(new URLSearchParams(location.search).get('res')) || null;
 function resize() {
-  const scale = Math.min(devicePixelRatio || 1, Math.sqrt(1e6 / (innerWidth * innerHeight)));
+  const scale = RES_OVERRIDE ?? Math.min(devicePixelRatio || 1, Math.sqrt(1e6 / (innerWidth * innerHeight)));
   canvas.width = Math.max(1, Math.round(innerWidth * scale));
   canvas.height = Math.max(1, Math.round(innerHeight * scale));
   rig.resize(innerWidth / innerHeight);
@@ -228,7 +231,7 @@ try {
       $('#timeOut').textContent = t.toFixed(1) + '초';
     }
     render();
-    if (sheets.current() === 'inspect' && now - lastPlot > 250) {
+    if (sheets.current() === 'inspect' && now - lastPlot > 400) {
       lastPlot = now;
       inspect.drawPlot();
       const prof = engine.profile();
