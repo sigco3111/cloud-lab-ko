@@ -45,7 +45,7 @@
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-별도의 빌드나 npm 설치가 필요하지 않습니다. 브라우저가 모듈, GLSL 셰이더와 노이즈 데이터를 읽을 수 있도록 `file://` 대신 HTTP로 접속하세요. GitHub Pages에서도 저장소 루트의 `index.html`이 상대 경로로 `examples/`를 엽니다.
+별도의 빌드나 npm 설치가 필요하지 않습니다. 브라우저가 모듈, GLSL 셰이더와 노이즈 데이터를 읽을 수 있도록 `file://` 대신 HTTP로 접속하세요. GitHub Pages에서는 저장소 루트의 `index.html`이 스튜디오(`studio/`)로 연결되고, 비행 예제는 `examples/`에서 열립니다.
 
 ## 엔진에서 할 수 있는 일
 
