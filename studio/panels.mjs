@@ -16,7 +16,7 @@ export function initPanels(ctx) {
   const cloudList = $('#cloudList');
   for (const [id, c] of Object.entries(clouds)) {
     const b = document.createElement('button');
-    b.innerHTML = `<img class="thumb" src="../assets/thumbs/${id}.webp" alt="" loading="lazy"><span class="cap"><b>${c.name}</b><small>${id}</small></span>`;
+    b.innerHTML = `<img class="thumb" src="../assets/${id}.webp" alt="" loading="lazy"><span class="cap"><b>${c.name}</b><small>${id}</small></span>`;
     b.addEventListener('click', () => {
       state.cloud = id;
       state.fov = null;
