@@ -1,17 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cloud Lab · Sun gate</title>
+<title>클라우드 랩 · 태양의 문</title>
 <style>
-  body { margin:0; background:#182031; color:white; font:14px system-ui }
+  @font-face { font-family: CloudKO; src: url("../assets/noto-sans-kr-ui.woff") format("woff"); font-weight: 100 900; font-display: swap }
+  .scene-title { position:fixed; top:max(16px, env(safe-area-inset-top)); left:max(20px, env(safe-area-inset-left)); margin:0; padding:8px 13px; border-radius:12px; background:#141721bb; font:600 15px CloudKO, system-ui, sans-serif; pointer-events:none }
+  body { margin:0; background:#182031; color:white; font:14px CloudKO, system-ui, sans-serif }
   canvas { display:block; width:100vw; height:100dvh }
-  button,output { position:fixed; bottom:24px; left:24px; padding:12px 20px; background:#141721bb; color:white; border:0; border-radius:32px; font:inherit }
+  button,output { position:fixed; bottom:max(20px, env(safe-area-inset-bottom)); left:max(20px, env(safe-area-inset-left)); min-height:44px; box-sizing:border-box; padding:12px 20px; background:#141721bb; color:white; border:0; border-radius:32px; font:inherit }
   button { cursor:pointer }
 </style>
-<canvas aria-label="Fly through a golden cumulus"></canvas>
-<output>Preparing the sky…</output>
-<button hidden>Pause</button>
+<canvas role="img" aria-label="황금빛 적운 속을 비행합니다"></canvas>
+<h1 class="scene-title">클라우드 랩 · 태양의 문</h1>
+<output role="status">하늘을 준비하는 중…</output>
+<button hidden>일시정지</button>
 <script type="module">
   import {createCloudRenderer} from '../engine/index.mjs'
   import {Camera} from './camera.mjs'
@@ -46,7 +49,7 @@
       last = now
       requestAnimationFrame(tick)
     }
-    function label() { toggle.textContent = playing ? 'Pause' : 'Fly' }
+    function label() { toggle.textContent = playing ? '일시정지' : '비행 재개' }
     toggle.onclick = () => { playing = !playing; label(); render() }
     addEventListener('resize', resize)
     resize()
