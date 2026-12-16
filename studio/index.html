@@ -12,7 +12,7 @@
   button:focus-visible, input:focus-visible { outline:2px solid #9fc3ff; outline-offset:2px }
 
   .glass { background:#141721c9; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid #ffffff14 }
-  .chip { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:9px 14px; border-radius:24px; font-weight:600 }
+  .chip { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:9px 14px; border-radius:24px; font-weight:600; flex:0 0 auto; white-space:nowrap }
   .chip:hover { background:#1d2130d9 }
   .chip[aria-pressed="true"] { background:#2b3452 }
 
@@ -27,13 +27,14 @@
   .icon-btn { width:40px; height:40px; border-radius:50%; display:inline-grid; place-items:center; font-size:16px }
   .icon-btn:hover { background:#1d2130d9 }
   .seg { display:inline-flex; border-radius:24px; overflow:hidden }
-  .seg button { min-width:58px; padding:9px 10px; font-weight:600 }
+  .seg { flex:0 0 auto }
+  .seg button { min-width:58px; padding:9px 10px; font-weight:600; white-space:nowrap }
   .seg button[aria-pressed="true"] { background:#33406a }
 
-  footer .picker { display:inline-flex; flex-direction:column; align-items:flex-start; gap:0; padding:7px 16px; border-radius:20px; min-height:44px }
+  footer .picker { display:inline-flex; flex-direction:column; align-items:flex-start; gap:0; padding:7px 16px; border-radius:20px; min-height:44px; flex:0 0 auto; white-space:nowrap }
   footer .picker small { font-size:10px; opacity:.65; font-weight:400 }
   footer .picker strong { font-size:14px }
-  .seedbox { display:inline-flex; align-items:center; gap:6px; padding:4px 8px 4px 14px; border-radius:20px }
+  .seedbox { display:inline-flex; align-items:center; gap:6px; padding:4px 8px 4px 14px; border-radius:20px; flex:0 0 auto; white-space:nowrap }
   .seedbox input { width:74px; background:#0d101a; color:inherit; border:1px solid #ffffff22; border-radius:10px; padding:6px 8px; font:inherit; text-align:right }
   .seedbox .icon-btn { width:34px; height:34px }
 
