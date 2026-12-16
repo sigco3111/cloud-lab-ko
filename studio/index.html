@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>클라우드 랩 · 스튜디오</title>
+<style>
+  @font-face { font-family: CloudKO; src: url("../assets/noto-sans-kr-ui.woff") format("woff"); font-weight: 100 900; font-display: swap }
+  * { box-sizing: border-box }
+  body { margin:0; background:#10141f; color:#eef1f7; font:14px CloudKO, system-ui, sans-serif; overflow:hidden }
+  canvas#sky { display:block; width:100vw; height:100dvh; touch-action:none }
+  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0 }
+  button:focus-visible, input:focus-visible { outline:2px solid #9fc3ff; outline-offset:2px }
+
+  .glass { background:#141721c9; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid #ffffff14 }
+  .chip { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:9px 14px; border-radius:24px; font-weight:600 }
+  .chip:hover { background:#1d2130d9 }
+  .chip[aria-pressed="true"] { background:#2b3452 }
+
+  header, footer { position:fixed; left:0; right:0; display:flex; align-items:center; gap:8px; padding:0 max(12px, env(safe-area-inset-left)); z-index:5; transition:opacity .25s, transform .25s }
+  header { top:0; min-height:64px; padding-top:env(safe-area-inset-top) }
+  footer { bottom:0; min-height:64px; padding-bottom:env(safe-area-inset-bottom); flex-wrap:wrap; justify-content:center }
+  body.idle header, body.idle footer { opacity:0; pointer-events:none }
+  body.idle header { transform:translateY(-6px) }
+  body.idle footer { transform:translateY(6px) }
+  header .spacer { flex:1 }
+  header .brand { font-weight:800; letter-spacing:.02em }
+  .icon-btn { width:40px; height:40px; border-radius:50%; display:inline-grid; place-items:center; font-size:16px }
+  .icon-btn:hover { background:#1d2130d9 }
+  .seg { display:inline-flex; border-radius:24px; overflow:hidden }
+  .seg button { min-width:58px; padding:9px 10px; font-weight:600 }
+  .seg button[aria-pressed="true"] { background:#33406a }
+
+  footer .picker { display:inline-flex; flex-direction:column; align-items:flex-start; gap:0; padding:7px 16px; border-radius:20px; min-height:44px }
+  footer .picker small { font-size:10px; opacity:.65; font-weight:400 }
+  footer .picker strong { font-size:14px }
+  .seedbox { display:inline-flex; align-items:center; gap:6px; padding:4px 8px 4px 14px; border-radius:20px }
+  .seedbox input { width:74px; background:#0d101a; color:inherit; border:1px solid #ffffff22; border-radius:10px; padding:6px 8px; font:inherit; text-align:right }
+  .seedbox .icon-btn { width:34px; height:34px }
+
+  .sheet { position:fixed; left:50%; transform:translateX(-50%) translateY(12px); bottom:calc(76px + env(safe-area-inset-bottom)); width:min(480px, calc(100vw - 24px)); max-height:min(70dvh, 560px); overflow-y:auto; border-radius:20px; padding:16px; z-index:6; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s }
+  .sheet.open { opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0) }
+  .sheet h2 { margin:0 0 4px; font-size:15px }
+  .sheet h3 { margin:16px 0 6px; font-size:12px; opacity:.7; font-weight:600 }
+  .sheet .close { position:absolute; top:10px; right:10px }
+  .grid-list { display:grid; grid-template-columns:1fr 1fr; gap:6px }
+  .grid-list button { text-align:left; padding:10px 12px; border-radius:12px; background:#ffffff0d }
+  .grid-list button:hover { background:#ffffff18 }
+  .grid-list button[aria-pressed="true"] { background:#33406a }
+  .grid-list button small { display:block; opacity:.6; font-size:10px; margin-top:2px }
+
+  .row { display:flex; align-items:center; gap:10px; margin:8px 0 }
+  .row label { flex:0 0 92px; font-size:12px; opacity:.85 }
+  .row input[type=range] { flex:1; accent-color:#9fc3ff; min-width:0 }
+  .row input[type=number] { width:66px; background:#0d101a; color:inherit; border:1px solid #ffffff22; border-radius:8px; padding:4px 6px; font:inherit; font-size:12px; text-align:right }
+  .wide-btn { display:block; width:100%; margin-top:12px; padding:11px; border-radius:12px; background:#33406a; font-weight:700; text-align:center }
+  .wide-btn:hover { background:#405080 }
+  .wide-btn[disabled] { opacity:.55; cursor:default }
+  .ghost-btn { padding:7px 12px; border-radius:10px; background:#ffffff12; font-size:12px }
+  .ghost-btn:hover { background:#ffffff20 }
+
+  #inspect .meta { font-size:11px; opacity:.65; letter-spacing:.18em; margin-bottom:6px }
+  #inspect .formula { font-size:12px; opacity:.8; margin:2px 0 10px; font-style:italic }
+  #profilePlot { width:100%; height:96px; background:#0d101a; border-radius:10px }
+  .passgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px }
+  .passgrid button { padding:8px 4px; border-radius:10px; background:#ffffff0d; font-size:11px; text-align:center }
+  .passgrid button span { display:block; opacity:.55; font-size:9px }
+  .passgrid button[aria-pressed="true"] { background:#33406a }
+
+  #pathlist ul { margin:6px 0; padding:0 }
+  #pathlist li { display:flex; align-items:center; gap:6px; list-style:none; padding:6px 4px; border-bottom:1px solid #ffffff10; font-size:12px }
+  #pathlist li .t { flex:1 }
+
+  dialog { border:0; border-radius:20px; padding:0; color:#eef1f7; background:#141721f2; max-width:min(680px, calc(100vw - 32px)); width:100% }
+  dialog::backdrop { background:#06080dd9 }
+  dialog .body { padding:20px 22px }
+  dialog video { width:100%; border-radius:14px; display:block; background:#000 }
+  dialog h2 { margin:0 0 10px; font-size:17px }
+  dialog kbd { background:#ffffff18; border-radius:6px; padding:1px 7px; font:12px CloudKO; margin:0 1px }
+  dialog table { border-collapse:collapse; width:100%; font-size:13px }
+  dialog td { padding:5px 4px; vertical-align:top }
+  dialog td:first-child { white-space:nowrap; opacity:.9; width:118px }
+
+  #status { position:fixed; inset:0; display:grid; place-items:center; background:#10141f; z-index:20; transition:opacity .4s; font-size:15px }
+  #status.gone { opacity:0; pointer-events:none }
+  #toast { position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%); padding:10px 18px; border-radius:24px; z-index:15; opacity:0; transition:opacity .3s; pointer-events:none; font-size:13px }
+  #toast.show { opacity:1 }
+
+  @media (max-width: 760px) {
+    header { flex-wrap:wrap; padding-top:max(8px, env(safe-area-inset-top)); row-gap:4px }
+    footer { gap:5px }
+    .chip { min-height:44px; padding:10px 12px }
+    .seg button { min-width:0; flex:1 }
+    .row label { flex-basis:76px }
+    .sheet { bottom:calc(70px + env(safe-area-inset-bottom)); max-height:62dvh }
+  }
+</style>
+<body>
+<canvas id="sky" role="img" aria-label="입체 구름. 드래그하면 돌아가고, 스크롤하면 가까워지고, 오른쪽 드래그로 태양을 움직입니다"></canvas>
+
+<header>
+  <button id="helpBtn" class="chip glass brand" aria-haspopup="dialog">☁️ 클라우드 랩</button>
+  <button id="filmBtn" class="chip glass" aria-haspopup="dialog">🎬 필름</button>
+  <span class="spacer"></span>
+  <nav class="seg glass" aria-label="조작 방식">
+    <button id="modeOrbit" aria-pressed="true">궤도</button>
+    <button id="modeSun" aria-pressed="false">태양</button>
+    <button id="modeFly" aria-pressed="false">비행</button>
+  </nav>
+  <button id="pauseBtn" class="icon-btn glass" aria-label="일시정지" title="일시정지 (Space)">⏸</button>
+  <button id="resetBtn" class="icon-btn glass" aria-label="카메라 초기화" title="카메라 초기화 (R)">⟲</button>
+  <button id="pngBtn" class="icon-btn glass" aria-label="4K PNG 저장" title="4K PNG 저장 (P)">⤓</button>
+  <button id="fullBtn" class="icon-btn glass" aria-label="전체화면" title="전체화면 (F)">⛶</button>
+</header>
+
+<footer>
+  <button id="cloudBtn" class="picker glass"><small>구름</small><strong>적운</strong></button>
+  <button id="lightBtn" class="picker glass"><small>조명</small><strong>골든 아워</strong></button>
+  <span class="seedbox glass"><small style="opacity:.65">시드</small>
+    <input id="seedInput" type="number" min="0" max="4294967295" step="1" value="18" aria-label="시드">
+    <button id="newSeedBtn" class="icon-btn" aria-label="새 시드" title="새 시드 (N)">🎲</button>
+  </span>
+  <button id="motionBtn" class="chip glass" aria-pressed="false">🌀 움직임</button>
+  <button id="inspectBtn" class="chip glass" aria-pressed="false">🔬 검사</button>
+  <button id="adjustBtn" class="chip glass" aria-pressed="false">🎛 조정</button>
+  <button id="pathBtn" class="chip glass" aria-pressed="false">✈ 경로</button>
+</footer>
+
+<aside id="cloudPanel" class="sheet glass" role="region" aria-label="구름 종류">
+  <h2>구름</h2>
+  <button class="close icon-btn" aria-label="닫기">✕</button>
+  <div class="grid-list" id="cloudList"></div>
+</aside>
+
+<aside id="lightPanel" class="sheet glass" role="region" aria-label="조명">
+  <h2>조명</h2>
+  <button class="close icon-btn" aria-label="닫기">✕</button>
+  <div class="grid-list" id="lightList"></div>
+</aside>
+
+<aside id="motionPanel" class="sheet glass" role="region" aria-label="움직임">
+  <h2>움직임</h2>
+  <button class="close icon-btn" aria-label="닫기">✕</button>
+  <h3>비행 체험</h3>
+  <div class="grid-list" id="flightList"></div>
+  <h3>타임라인</h3>
+  <div class="row">
+    <button id="rewindBtn" class="ghost-btn" aria-label="처음으로">⏮</button>
+    <input id="timeline" type="range" min="0" max="54" step="0.01" value="0" aria-label="타임라인(초)">
+    <output id="timeOut" style="width:52px; text-align:right; font-size:12px">0.0초</output>
+  </div>
+  <div id="motionSliders"></div>
+  <button id="recordBtn" class="wide-btn">⏺ 12초 클립 녹화</button>
+</aside>
+
+<aside id="inspectPanel" class="sheet glass" role="region" aria-label="볼륨 검사">
+  <h2 id="inspectTitle">검사</h2>
+  <button class="close icon-btn" aria-label="닫기">✕</button>
+  <div id="inspect">
+    <div class="meta" id="inspectMeta"></div>
+    <div class="formula" id="inspectFormula"></div>
+    <canvas id="profilePlot" width="440" height="96" aria-label="실시간 필드 샘플 그래프"></canvas>
+    <div id="inspectSlider"></div>
+    <div class="passgrid" id="passList"></div>
+  </div>
+</aside>
+
+<aside id="adjustPanel" class="sheet glass" role="region" aria-label="조정">
+  <h2>조정 <button id="adjustReset" class="ghost-btn" style="margin-left:8px">기본값으로</button></h2>
+  <button class="close icon-btn" aria-label="닫기">✕</button>
+  <h3>볼륨</h3>
+  <div id="volumeSliders"></div>
+  <h3>빛</h3>
+  <div id="lightSliders"></div>
+  <h3>카메라</h3>
+  <div id="cameraSliders"></div>
+  <button id="shareBtn" class="wide-btn">🔗 현재 상태 링크 복사</button>
+</aside>
+
+<aside id="pathPanel" class="sheet glass" role="region" aria-label="카메라 경로 편집">
+  <h2>카메라 경로</h2>
+  <button class="close icon-btn" aria-label="닫기">✕</button>
+  <p style="margin:2px 0 10px; font-size:12px; opacity:.75">현재 시점을 키로 추가해 나만의 비행 경로를 만듭니다. 키 사이는 부드럽게 이어집니다.</p>
+  <button id="addKeyBtn" class="wide-btn">＋ 현재 시점을 키로 추가</button>
+  <div class="row">
+    <label for="pathDur">총 길이(초)</label>
+    <input id="pathDur" type="range" min="5" max="120" step="1" value="30">
+    <input id="pathDurNum" type="number" min="5" max="120" step="1" value="30" aria-label="총 길이 값">
+  </div>
+  <div class="row">
+    <label>반복</label>
+    <button id="pathLoop" class="ghost-btn" aria-pressed="true">켜짐</button>
+  </div>
+  <div id="pathlist"><ul id="pathKeys"></ul></div>
+  <button id="playPathBtn" class="wide-btn">▶ 경로 재생</button>
+  <button id="clearPathBtn" class="ghost-btn" style="width:100%; margin-top:8px">경로 모두 지우기</button>
+</aside>
+
+<dialog id="helpDialog">
+  <div class="body">
+    <h2>클라우드 랩 스튜디오</h2>
+    <table>
+      <tr><td>궤도</td><td>드래그로 회전. 스크롤·핀치로 가까이 이동. 어떤 모드에서도 오른쪽 드래그로 태양을 움직입니다.</td></tr>
+      <tr><td>태양</td><td>드래그로 빛을 하늘 원하는 곳에 놓습니다.</td></tr>
+      <tr><td>비행</td><td>가이드 비행을 시작합니다. 드래그하거나 움직이면 직접 조종으로 바뀝니다. 다시 누르면 처음부터 시작합니다.</td></tr>
+      <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>앞·왼쪽·뒤·오른쪽으로 비행. <kbd>Q</kbd>/<kbd>E</kbd> 하강·상승. <kbd>Shift</kbd> 가속.</td></tr>
+      <tr><td><kbd>M</kbd> / <kbd>I</kbd></td><td>움직임(비행·타임라인·기류) 또는 검사 창을 엽니다. <kbd>←</kbd>/<kbd>→</kbd>로 패스와 프리셋을 넘깁니다.</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>구름과 가이드 비행을 멈추거나 다시 재생합니다.</td></tr>
+      <tr><td><kbd>R</kbd> / <kbd>N</kbd></td><td>카메라 초기화 / 새 시드.</td></tr>
+      <tr><td><kbd>H</kbd> / <kbd>F</kbd></td><td>컨트롤 숨기기 / 전체화면. 더블탭이나 <kbd>Esc</kbd>로 돌아옵니다.</td></tr>
+      <tr><td><kbd>P</kbd></td><td>현재 화면 비율 그대로 깨끗한 4K PNG를 저장합니다.</td></tr>
+      <tr><td>경로</td><td>원하는 시점들을 키로 모아 나만의 카메라 비행을 만들고, 링크로 공유할 수 있습니다.</td></tr>
+    </table>
+    <p style="font-size:12px; opacity:.7; margin:14px 0 0">
+      <a href="https://github.com/lovisdotio/cloud-lab" style="color:#9fc3ff">GitHub의 Cloud Lab</a>(MIT) 엔진 기반 한국어 스튜디오입니다.
+    </p>
+    <button class="wide-btn" onclick="this.closest('dialog').close()">닫기</button>
+  </div>
+</dialog>
+
+<dialog id="filmDialog">
+  <div class="body">
+    <h2>필름 · 구름 만들기</h2>
+    <video src="../assets/film.webm" controls autoplay muted loop playsinline></video>
+    <button class="wide-btn" onclick="this.closest('dialog').close()">스튜디오로 돌아가기</button>
+  </div>
+</dialog>
+
+<div id="toast" class="glass" role="status"></div>
+<div id="status" role="status">하늘을 준비하는 중…</div>
+
+<script type="module" src="./studio.mjs"></script>
+</body>
+</html>
