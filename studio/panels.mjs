@@ -16,7 +16,7 @@ export function initPanels(ctx) {
   const cloudList = $('#cloudList');
   for (const [id, c] of Object.entries(clouds)) {
     const b = document.createElement('button');
-    b.innerHTML = `${c.name}<small>${id}</small>`;
+    b.innerHTML = `<img class="thumb" src="../assets/thumbs/${id}.webp" alt="" loading="lazy"><span class="cap"><b>${c.name}</b><small>${id}</small></span>`;
     b.addEventListener('click', () => {
       state.cloud = id;
       state.fov = null;
@@ -30,7 +30,7 @@ export function initPanels(ctx) {
   const lightList = $('#lightList');
   for (const [id, l] of Object.entries(lighting)) {
     const b = document.createElement('button');
-    b.innerHTML = `${l.name}<small>${id}</small>`;
+    b.innerHTML = `<span class="cap"><b>${l.name}</b><small>${id}</small></span>`;
     b.addEventListener('click', () => {
       state.lighting = id;
       state.bearing = null;
@@ -61,7 +61,7 @@ export function initPanels(ctx) {
   const flightList = $('#flightList');
   for (const f of ctx.flights) {
     const b = document.createElement('button');
-    b.innerHTML = `${f.name}<small>${clouds[f.cloud]?.name ?? ''}</small>`;
+    b.innerHTML = `<span class="cap"><b>${f.name}</b><small>${clouds[f.cloud]?.name ?? ''}</small></span>`;
     b.addEventListener('click', () => ctx.startFlight(f.id));
     flightList.append(b);
   }
@@ -179,7 +179,7 @@ export function initPanels(ctx) {
     ctx.redraw();
   });
   ctx.updatePlayPathBtn = () => {
-    $('#playPathBtn').textContent = path.playing ? '⏸ 경로 정지' : '▶ 경로 재생';
+    $('#playPathBtn').textContent = path.playing ? '경로 정지' : '경로 재생';
   };
   $('#clearPathBtn').addEventListener('click', () => {
     path.keys = [];

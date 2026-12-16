@@ -2,160 +2,98 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d12">
 <title>클라우드 랩 · 스튜디오</title>
-<style>
-  @font-face { font-family: CloudKO; src: url("../assets/noto-sans-kr-studio.woff") format("woff"); font-weight: 100 900; font-display: swap }
-  * { box-sizing: border-box }
-  body { margin:0; background:#10141f; color:#eef1f7; font:14px CloudKO, system-ui, sans-serif; overflow:hidden }
-  canvas#sky { display:block; width:100vw; height:100dvh; touch-action:none }
-  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0 }
-  button:focus-visible, input:focus-visible { outline:2px solid #9fc3ff; outline-offset:2px }
-
-  .glass { background:#141721c9; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid #ffffff14 }
-  .chip { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:9px 14px; border-radius:24px; font-weight:600; flex:0 0 auto; white-space:nowrap }
-  .chip:hover { background:#1d2130d9 }
-  .chip[aria-pressed="true"] { background:#2b3452 }
-
-  header, footer { position:fixed; left:0; right:0; display:flex; align-items:center; gap:8px; padding:0 max(12px, env(safe-area-inset-left)); z-index:5; transition:opacity .25s, transform .25s }
-  header { top:0; min-height:64px; padding-top:env(safe-area-inset-top) }
-  footer { bottom:0; min-height:64px; padding-bottom:env(safe-area-inset-bottom); flex-wrap:wrap; justify-content:center }
-  body.idle header, body.idle footer { opacity:0; pointer-events:none }
-  body.idle header { transform:translateY(-6px) }
-  body.idle footer { transform:translateY(6px) }
-  header .spacer { flex:1 }
-  header .brand { font-weight:800; letter-spacing:.02em }
-  .icon-btn { width:40px; height:40px; border-radius:50%; display:inline-grid; place-items:center; font-size:16px }
-  .icon-btn:hover { background:#1d2130d9 }
-  .seg { display:inline-flex; border-radius:24px; overflow:hidden }
-  .seg { flex:0 0 auto }
-  .seg button { min-width:58px; padding:9px 10px; font-weight:600; white-space:nowrap }
-  .seg button[aria-pressed="true"] { background:#33406a }
-
-  footer .picker { display:inline-flex; flex-direction:column; align-items:flex-start; gap:0; padding:7px 16px; border-radius:20px; min-height:44px; flex:0 0 auto; white-space:nowrap }
-  footer .picker small { font-size:10px; opacity:.65; font-weight:400 }
-  footer .picker strong { font-size:14px }
-  .seedbox { display:inline-flex; align-items:center; gap:6px; padding:4px 8px 4px 14px; border-radius:20px; flex:0 0 auto; white-space:nowrap }
-  .seedbox input { width:74px; background:#0d101a; color:inherit; border:1px solid #ffffff22; border-radius:10px; padding:6px 8px; font:inherit; text-align:right }
-  .seedbox .icon-btn { width:34px; height:34px }
-
-  .sheet { position:fixed; left:50%; transform:translateX(-50%) translateY(12px); bottom:calc(76px + env(safe-area-inset-bottom)); width:min(480px, calc(100vw - 24px)); max-height:min(70dvh, 560px); overflow-y:auto; border-radius:20px; padding:16px; z-index:6; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s }
-  .sheet.open { opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0) }
-  .sheet h2 { margin:0 0 4px; font-size:15px }
-  .sheet h3 { margin:16px 0 6px; font-size:12px; opacity:.7; font-weight:600 }
-  .sheet .close { position:absolute; top:10px; right:10px }
-  .grid-list { display:grid; grid-template-columns:1fr 1fr; gap:6px }
-  .grid-list button { text-align:left; padding:10px 12px; border-radius:12px; background:#ffffff0d }
-  .grid-list button:hover { background:#ffffff18 }
-  .grid-list button[aria-pressed="true"] { background:#33406a }
-  .grid-list button small { display:block; opacity:.6; font-size:10px; margin-top:2px }
-
-  .row { display:flex; align-items:center; gap:10px; margin:8px 0 }
-  .row label { flex:0 0 92px; font-size:12px; opacity:.85 }
-  .row input[type=range] { flex:1; accent-color:#9fc3ff; min-width:0 }
-  .row input[type=number] { width:66px; background:#0d101a; color:inherit; border:1px solid #ffffff22; border-radius:8px; padding:4px 6px; font:inherit; font-size:12px; text-align:right }
-  .wide-btn { display:block; width:100%; margin-top:12px; padding:11px; border-radius:12px; background:#33406a; font-weight:700; text-align:center }
-  .wide-btn:hover { background:#405080 }
-  .wide-btn[disabled] { opacity:.55; cursor:default }
-  .ghost-btn { padding:7px 12px; border-radius:10px; background:#ffffff12; font-size:12px }
-  .ghost-btn:hover { background:#ffffff20 }
-
-  #inspect .meta { font-size:11px; opacity:.65; letter-spacing:.18em; margin-bottom:6px }
-  #inspect .formula { font-size:12px; opacity:.8; margin:2px 0 10px; font-style:italic }
-  #profilePlot { width:100%; height:96px; background:#0d101a; border-radius:10px }
-  .passgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px }
-  .passgrid button { padding:8px 4px; border-radius:10px; background:#ffffff0d; font-size:11px; text-align:center }
-  .passgrid button span { display:block; opacity:.55; font-size:9px }
-  .passgrid button[aria-pressed="true"] { background:#33406a }
-
-  #pathlist ul { margin:6px 0; padding:0 }
-  #pathlist li { display:flex; align-items:center; gap:6px; list-style:none; padding:6px 4px; border-bottom:1px solid #ffffff10; font-size:12px }
-  #pathlist li .t { flex:1 }
-
-  dialog { border:0; border-radius:20px; padding:0; color:#eef1f7; background:#141721f2; max-width:min(680px, calc(100vw - 32px)); width:100% }
-  dialog::backdrop { background:#06080dd9 }
-  dialog .body { padding:20px 22px }
-  dialog video { width:100%; border-radius:14px; display:block; background:#000 }
-  dialog h2 { margin:0 0 10px; font-size:17px }
-  dialog kbd { background:#ffffff18; border-radius:6px; padding:1px 7px; font:12px CloudKO; margin:0 1px }
-  dialog table { border-collapse:collapse; width:100%; font-size:13px }
-  dialog td { padding:5px 4px; vertical-align:top }
-  dialog td:first-child { white-space:nowrap; opacity:.9; width:118px }
-
-  #status { position:fixed; inset:0; display:grid; place-items:center; background:#10141f; z-index:20; transition:opacity .4s; font-size:15px }
-  #status.gone { opacity:0; pointer-events:none }
-  #toast { position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%); padding:10px 18px; border-radius:24px; z-index:15; opacity:0; transition:opacity .3s; pointer-events:none; font-size:13px }
-  #toast.show { opacity:1 }
-
-  @media (max-width: 760px) {
-    header { flex-wrap:wrap; padding-top:max(8px, env(safe-area-inset-top)); row-gap:4px }
-    footer { gap:5px }
-    .chip { min-height:44px; padding:10px 12px }
-    .seg button { min-width:0; flex:1 }
-    .row label { flex-basis:76px }
-    .sheet { bottom:calc(70px + env(safe-area-inset-bottom)); max-height:62dvh }
-  }
-</style>
+<link rel="stylesheet" href="./studio.css">
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h9.2a4.1 4.1 0 0 0 .7-8.13 5.6 5.6 0 0 0-10.9-1.3A3.9 3.9 0 0 0 7 18.5Z"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14"/><path d="M3 9.5h18M3 14.5h18M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 5.5v13M15 5.5v13"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8.5 5.8v12.4L18.4 12Z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.5a8 8 0 1 1-1 5.5"/><path d="M4 4.5v5h5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5M7.5 11 12 15.5 16.5 11M4.5 19.5h15"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4.5" y="4.5" width="15" height="15"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-motion" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 8h9.5a2.4 2.4 0 1 0-2.3-3M3 12.2h14.5a2.4 2.4 0 1 1-2.3 3M3 16.4h8"/></symbol>
+    <symbol id="i-inspect" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="6.2"/><path d="M12 2.8v3.4M12 17.8v3.4M2.8 12h3.4M17.8 12h3.4"/></symbol>
+    <symbol id="i-adjust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/><circle cx="9.5" cy="6.5" r="2" fill="#0a0d12"/><circle cx="14.5" cy="12" r="2" fill="#0a0d12"/><circle cx="8" cy="17.5" r="2" fill="#0a0d12"/></symbol>
+    <symbol id="i-path" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5.5 18.5C5.5 10 18.5 14 18.5 5.5"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="5.5" r="2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-rewind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6.5 6v12M17.5 6.5 9 12l8.5 5.5Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5a4.2 4.2 0 0 0 6 .5l2.8-2.8a4.24 4.24 0 0 0-6-6L11 7"/><path d="M14 10.5a4.2 4.2 0 0 0-6-.5l-2.8 2.8a4.24 4.24 0 0 0 6 6L13 17"/></symbol>
+  </defs>
+</svg>
+
 <canvas id="sky" role="img" aria-label="입체 구름. 드래그하면 돌아가고, 스크롤하면 가까워지고, 오른쪽 드래그로 태양을 움직입니다"></canvas>
 
 <header>
-  <button id="helpBtn" class="chip glass brand" aria-haspopup="dialog">☁️ 클라우드 랩</button>
-  <button id="filmBtn" class="chip glass" aria-haspopup="dialog">🎬 필름</button>
+  <button id="helpBtn" class="tbtn panel brand" aria-haspopup="dialog">
+    <svg class="ic"><use href="#i-cloud"/></svg>
+    <span class="word"><b>클라우드 랩</b><small>스튜디오</small></span>
+  </button>
+  <button id="filmBtn" class="tbtn panel" aria-haspopup="dialog"><svg class="ic"><use href="#i-film"/></svg>필름</button>
   <span class="spacer"></span>
-  <nav class="seg glass" aria-label="조작 방식">
+  <nav class="seg panel" aria-label="조작 방식">
     <button id="modeOrbit" aria-pressed="true">궤도</button>
     <button id="modeSun" aria-pressed="false">태양</button>
     <button id="modeFly" aria-pressed="false">비행</button>
   </nav>
-  <button id="pauseBtn" class="icon-btn glass" aria-label="일시정지" title="일시정지 (Space)">⏸</button>
-  <button id="resetBtn" class="icon-btn glass" aria-label="카메라 초기화" title="카메라 초기화 (R)">⟲</button>
-  <button id="pngBtn" class="icon-btn glass" aria-label="4K PNG 저장" title="4K PNG 저장 (P)">⤓</button>
-  <button id="fullBtn" class="icon-btn glass" aria-label="전체화면" title="전체화면 (F)">⛶</button>
+  <span class="btnrow panel">
+    <button id="pauseBtn" class="icon-btn" aria-label="일시정지" title="일시정지 (Space)"><svg class="ic ic-pause"><use href="#i-pause"/></svg><svg class="ic ic-play"><use href="#i-play"/></svg></button>
+    <button id="resetBtn" class="icon-btn" aria-label="카메라 초기화" title="카메라 초기화 (R)"><svg class="ic"><use href="#i-reset"/></svg></button>
+    <button id="pngBtn" class="icon-btn" aria-label="4K PNG 저장" title="4K PNG 저장 (P)"><svg class="ic"><use href="#i-download"/></svg></button>
+    <button id="fullBtn" class="icon-btn" aria-label="전체화면" title="전체화면 (F)"><svg class="ic"><use href="#i-full"/></svg></button>
+  </span>
 </header>
 
 <footer>
-  <button id="cloudBtn" class="picker glass"><small>구름</small><strong>적운</strong></button>
-  <button id="lightBtn" class="picker glass"><small>조명</small><strong>골든 아워</strong></button>
-  <span class="seedbox glass"><small style="opacity:.65">시드</small>
+  <button id="cloudBtn" class="picker panel"><small>구름</small><strong>적운</strong></button>
+  <button id="lightBtn" class="picker panel"><small>조명</small><strong>골든 아워</strong></button>
+  <span class="seedbox panel"><small>시드</small>
     <input id="seedInput" type="number" min="0" max="4294967295" step="1" value="18" aria-label="시드">
-    <button id="newSeedBtn" class="icon-btn" aria-label="새 시드" title="새 시드 (N)">🎲</button>
+    <button id="newSeedBtn" class="icon-btn" aria-label="새 시드" title="새 시드 (N)"><svg class="ic"><use href="#i-dice"/></svg></button>
   </span>
-  <button id="motionBtn" class="chip glass" aria-pressed="false">🌀 움직임</button>
-  <button id="inspectBtn" class="chip glass" aria-pressed="false">🔬 검사</button>
-  <button id="adjustBtn" class="chip glass" aria-pressed="false">🎛 조정</button>
-  <button id="pathBtn" class="chip glass" aria-pressed="false">✈ 경로</button>
+  <span class="btnrow panel">
+    <button id="motionBtn" class="tbtn" aria-pressed="false"><svg class="ic"><use href="#i-motion"/></svg>움직임</button>
+    <button id="inspectBtn" class="tbtn" aria-pressed="false"><svg class="ic"><use href="#i-inspect"/></svg>검사</button>
+    <button id="adjustBtn" class="tbtn" aria-pressed="false"><svg class="ic"><use href="#i-adjust"/></svg>조정</button>
+    <button id="pathBtn" class="tbtn" aria-pressed="false"><svg class="ic"><use href="#i-path"/></svg>경로</button>
+  </span>
 </footer>
 
-<aside id="cloudPanel" class="sheet glass" role="region" aria-label="구름 종류">
-  <h2>구름</h2>
-  <button class="close icon-btn" aria-label="닫기">✕</button>
+<aside id="cloudPanel" class="sheet panel" role="region" aria-label="구름 종류">
+  <h2><span class="idx">01</span>구름</h2>
+  <button class="close icon-btn" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button>
   <div class="grid-list" id="cloudList"></div>
 </aside>
 
-<aside id="lightPanel" class="sheet glass" role="region" aria-label="조명">
-  <h2>조명</h2>
-  <button class="close icon-btn" aria-label="닫기">✕</button>
-  <div class="grid-list" id="lightList"></div>
+<aside id="lightPanel" class="sheet panel" role="region" aria-label="조명">
+  <h2><span class="idx">02</span>조명</h2>
+  <button class="close icon-btn" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button>
+  <div class="grid-list text-only" id="lightList"></div>
 </aside>
 
-<aside id="motionPanel" class="sheet glass" role="region" aria-label="움직임">
-  <h2>움직임</h2>
-  <button class="close icon-btn" aria-label="닫기">✕</button>
+<aside id="motionPanel" class="sheet panel" role="region" aria-label="움직임">
+  <h2><span class="idx">03</span>움직임</h2>
+  <button class="close icon-btn" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button>
   <h3>비행 체험</h3>
-  <div class="grid-list" id="flightList"></div>
+  <div class="grid-list text-only" id="flightList"></div>
   <h3>타임라인</h3>
   <div class="row">
-    <button id="rewindBtn" class="ghost-btn" aria-label="처음으로">⏮</button>
+    <button id="rewindBtn" class="ghost-btn" aria-label="처음으로"><svg class="ic"><use href="#i-rewind"/></svg></button>
     <input id="timeline" type="range" min="0" max="54" step="0.01" value="0" aria-label="타임라인(초)">
     <output id="timeOut" style="width:52px; text-align:right; font-size:12px">0.0초</output>
   </div>
   <div id="motionSliders"></div>
-  <button id="recordBtn" class="wide-btn">⏺ 12초 클립 녹화</button>
+  <button id="recordBtn" class="wide-btn">12초 클립 녹화</button>
 </aside>
 
-<aside id="inspectPanel" class="sheet glass" role="region" aria-label="볼륨 검사">
-  <h2 id="inspectTitle">검사</h2>
-  <button class="close icon-btn" aria-label="닫기">✕</button>
+<aside id="inspectPanel" class="sheet panel" role="region" aria-label="볼륨 검사">
+  <h2><span class="idx">04</span><span id="inspectTitle">검사</span></h2>
+  <button class="close icon-btn" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button>
   <div id="inspect">
     <div class="meta" id="inspectMeta"></div>
     <div class="formula" id="inspectFormula"></div>
@@ -165,23 +103,23 @@
   </div>
 </aside>
 
-<aside id="adjustPanel" class="sheet glass" role="region" aria-label="조정">
-  <h2>조정 <button id="adjustReset" class="ghost-btn" style="margin-left:8px">기본값으로</button></h2>
-  <button class="close icon-btn" aria-label="닫기">✕</button>
+<aside id="adjustPanel" class="sheet panel" role="region" aria-label="조정">
+  <h2><span class="idx">05</span>조정 <button id="adjustReset" class="ghost-btn">기본값으로</button></h2>
+  <button class="close icon-btn" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button>
   <h3>볼륨</h3>
   <div id="volumeSliders"></div>
   <h3>빛</h3>
   <div id="lightSliders"></div>
   <h3>카메라</h3>
   <div id="cameraSliders"></div>
-  <button id="shareBtn" class="wide-btn">🔗 현재 상태 링크 복사</button>
+  <button id="shareBtn" class="wide-btn"><svg class="ic"><use href="#i-share"/></svg>현재 상태 링크 복사</button>
 </aside>
 
-<aside id="pathPanel" class="sheet glass" role="region" aria-label="카메라 경로 편집">
-  <h2>카메라 경로</h2>
-  <button class="close icon-btn" aria-label="닫기">✕</button>
-  <p style="margin:2px 0 10px; font-size:12px; opacity:.75">현재 시점을 키로 추가해 나만의 비행 경로를 만듭니다. 키 사이는 부드럽게 이어집니다.</p>
-  <button id="addKeyBtn" class="wide-btn">＋ 현재 시점을 키로 추가</button>
+<aside id="pathPanel" class="sheet panel" role="region" aria-label="카메라 경로 편집">
+  <h2><span class="idx">06</span>카메라 경로</h2>
+  <button class="close icon-btn" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button>
+  <p style="margin:4px 0 4px; font-size:12px; color:var(--muted)">현재 시점을 키로 추가해 나만의 비행 경로를 만듭니다. 키 사이는 부드럽게 이어집니다.</p>
+  <button id="addKeyBtn" class="wide-btn"><svg class="ic"><use href="#i-plus"/></svg>현재 시점을 키로 추가</button>
   <div class="row">
     <label for="pathDur">총 길이(초)</label>
     <input id="pathDur" type="range" min="5" max="120" step="1" value="30">
@@ -192,8 +130,8 @@
     <button id="pathLoop" class="ghost-btn" aria-pressed="true">켜짐</button>
   </div>
   <div id="pathlist"><ul id="pathKeys"></ul></div>
-  <button id="playPathBtn" class="wide-btn">▶ 경로 재생</button>
-  <button id="clearPathBtn" class="ghost-btn" style="width:100%; margin-top:8px">경로 모두 지우기</button>
+  <button id="playPathBtn" class="wide-btn">경로 재생</button>
+  <button id="clearPathBtn" class="wide-btn sub">경로 모두 지우기</button>
 </aside>
 
 <dialog id="helpDialog">
@@ -211,8 +149,8 @@
       <tr><td><kbd>P</kbd></td><td>현재 화면 비율 그대로 깨끗한 4K PNG를 저장합니다.</td></tr>
       <tr><td>경로</td><td>원하는 시점들을 키로 모아 나만의 카메라 비행을 만들고, 링크로 공유할 수 있습니다.</td></tr>
     </table>
-    <p style="font-size:12px; opacity:.7; margin:14px 0 0">
-      <a href="https://github.com/lovisdotio/cloud-lab" style="color:#9fc3ff">GitHub의 Cloud Lab</a>(MIT) 엔진 기반 한국어 스튜디오입니다.
+    <p style="font-size:12px; color:var(--faint); margin:14px 0 0">
+      <a href="https://github.com/lovisdotio/cloud-lab">GitHub의 Cloud Lab</a>(MIT) 엔진 기반 한국어 스튜디오입니다.
     </p>
     <button class="wide-btn" onclick="this.closest('dialog').close()">닫기</button>
   </div>
@@ -226,8 +164,8 @@
   </div>
 </dialog>
 
-<div id="toast" class="glass" role="status"></div>
-<div id="status" role="status">하늘을 준비하는 중…</div>
+<div id="toast" class="panel" role="status"></div>
+<div id="status" role="status">하늘을 준비하는 중</div>
 
 <script type="module" src="./studio.mjs"></script>
 </body>

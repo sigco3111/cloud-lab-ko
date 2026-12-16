@@ -1,0 +1,223 @@
+/* 클라우드 랩 스튜디오 — 관측 장비 스타일 UI.
+   구름이 주인공: UI는 얇은 선과 절제된 색으로 뒤로 물러난다. */
+@font-face { font-family: CloudKO; src: url("../assets/noto-sans-kr-studio.woff") format("woff"); font-weight: 100 900; font-display: swap }
+
+:root {
+  --ink: #0a0d12;
+  --panel: rgba(10, 13, 18, 0.78);
+  --panel-solid: #0d1117;
+  --line: rgba(235, 240, 248, 0.14);
+  --line-strong: rgba(235, 240, 248, 0.26);
+  --text: #f2f4f8;
+  --muted: rgba(242, 244, 248, 0.56);
+  --faint: rgba(242, 244, 248, 0.36);
+  --accent: #e8b25c;
+  --accent-soft: rgba(232, 178, 92, 0.14);
+  --accent-line: rgba(232, 178, 92, 0.55);
+}
+
+* { box-sizing: border-box }
+body { margin: 0; background: var(--ink); color: var(--text); font: 14px CloudKO, system-ui, sans-serif; overflow: hidden;
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased }
+canvas#sky { display: block; width: 100vw; height: 100dvh; touch-action: none }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0 }
+button:focus-visible, input:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px }
+::selection { background: var(--accent-soft) }
+
+/* 얇은 스크롤바 */
+.sheet::-webkit-scrollbar { width: 6px }
+.sheet::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 0 }
+.sheet::-webkit-scrollbar-track { background: transparent }
+.sheet { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent }
+
+/* ── 공통 부품 ─────────────────────────────── */
+.panel { background: var(--panel); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line) }
+
+.ic { width: 18px; height: 18px; flex: 0 0 auto; display: block }
+.ic use, .ic * { vector-effect: non-scaling-stroke }
+
+/* 텍스트 버튼 (헤더·푸터) */
+.tbtn { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 8px 13px;
+  font-weight: 600; font-size: 13px; letter-spacing: 0.01em; white-space: nowrap; flex: 0 0 auto;
+  color: var(--text); transition: background 0.15s, color 0.15s }
+.tbtn:hover { background: rgba(235, 240, 248, 0.07) }
+.tbtn .ic { color: var(--muted); transition: color 0.15s }
+.tbtn:hover .ic { color: var(--text) }
+.tbtn[aria-pressed="true"] { color: var(--accent) }
+.tbtn[aria-pressed="true"] .ic { color: var(--accent) }
+.tbtn[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--accent-line); background: var(--accent-soft) }
+
+/* 아이콘 버튼 */
+.icon-btn { width: 38px; height: 38px; display: inline-grid; place-items: center; color: var(--muted);
+  transition: background 0.15s, color 0.15s; position: relative }
+.icon-btn:hover { background: rgba(235, 240, 248, 0.07); color: var(--text) }
+
+/* ── 상단 바 ─────────────────────────────── */
+header, footer { position: fixed; left: 0; right: 0; display: flex; align-items: center; gap: 6px;
+  padding: 0 max(10px, env(safe-area-inset-left)); z-index: 5; transition: opacity 0.25s, transform 0.25s }
+header { top: 0; min-height: 58px; padding-top: env(safe-area-inset-top) }
+footer { bottom: 0; min-height: 58px; padding-bottom: env(safe-area-inset-bottom); flex-wrap: wrap; justify-content: center }
+body.idle header, body.idle footer { opacity: 0; pointer-events: none }
+body.idle header { transform: translateY(-5px) }
+body.idle footer { transform: translateY(5px) }
+header .spacer { flex: 1 }
+
+.brand { gap: 9px; padding-left: 12px }
+.brand .word { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15 }
+.brand .word b { font-weight: 800; font-size: 13.5px; letter-spacing: 0.05em }
+.brand .word small { font-size: 9.5px; font-weight: 500; letter-spacing: 0.28em; color: var(--muted) }
+.brand .ic { color: var(--accent) }
+
+/* 조작 방식 세그먼트 */
+.seg { display: inline-flex; flex: 0 0 auto }
+.seg button { min-width: 56px; padding: 9px 12px; font-weight: 600; font-size: 13px; color: var(--muted);
+  border-left: 1px solid var(--line); transition: color 0.15s, background 0.15s; position: relative }
+.seg button:first-child { border-left: 0 }
+.seg button:hover { color: var(--text); background: rgba(235, 240, 248, 0.05) }
+.seg button[aria-pressed="true"] { color: var(--accent) }
+.seg button[aria-pressed="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 2px; background: var(--accent) }
+
+/* ── 하단 바 ─────────────────────────────── */
+.picker { display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  gap: 1px; padding: 6px 14px; min-height: 44px; flex: 0 0 auto; white-space: nowrap; text-align: left;
+  transition: background 0.15s }
+.picker:hover { background: rgba(235, 240, 248, 0.07) }
+.picker small { font-size: 9.5px; font-weight: 500; letter-spacing: 0.22em; color: var(--faint) }
+.picker strong { font-size: 14px; font-weight: 700; letter-spacing: 0.01em }
+.picker[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--accent-line); background: var(--accent-soft) }
+.picker[aria-pressed="true"] strong { color: var(--accent) }
+
+.seedbox { display: inline-flex; align-items: center; gap: 8px; padding: 4px 5px 4px 14px; min-height: 44px;
+  flex: 0 0 auto; white-space: nowrap }
+.seedbox > small { font-size: 9.5px; font-weight: 500; letter-spacing: 0.22em; color: var(--faint) }
+.seedbox input { width: 82px; background: rgba(0, 0, 0, 0.35); color: var(--text);
+  border: 1px solid var(--line); border-radius: 0; padding: 6px 8px; font: inherit; font-size: 13px; text-align: right }
+.seedbox input:focus { border-color: var(--accent-line) }
+.seedbox .icon-btn { width: 34px; height: 34px }
+
+/* 시트(하단 패널) */
+.sheet { position: fixed; left: 50%; transform: translateX(-50%) translateY(10px);
+  bottom: calc(72px + env(safe-area-inset-bottom)); width: min(520px, calc(100vw - 20px));
+  max-height: min(72dvh, 600px); overflow-y: auto; padding: 0 18px 18px; z-index: 6;
+  opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s }
+.sheet.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0) }
+.sheet h2 { margin: 0; padding: 15px 40px 12px 0; font-size: 13px; font-weight: 700; letter-spacing: 0.14em;
+  color: var(--text); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px }
+.sheet h2 .idx { color: var(--accent); font-weight: 700; font-size: 11px; letter-spacing: 0.1em }
+.sheet h2 .ghost-btn { margin-left: auto; letter-spacing: 0 }
+.sheet h3 { margin: 16px 0 8px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.24em; color: var(--faint) }
+.sheet .close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px }
+
+/* 목록 그리드 (구름·조명·비행) */
+.grid-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px }
+.grid-list button { text-align: left; padding: 0; border: 1px solid var(--line); background: rgba(235, 240, 248, 0.03);
+  border-radius: 0; overflow: hidden; transition: border-color 0.15s, background 0.15s }
+.grid-list button:hover { border-color: var(--line-strong); background: rgba(235, 240, 248, 0.06) }
+.grid-list button[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft) }
+.grid-list button .thumb { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #000;
+  border-bottom: 1px solid var(--line) }
+.grid-list button .cap { display: block; padding: 8px 11px 9px }
+.grid-list button .cap b { display: block; font-size: 13px; font-weight: 700 }
+.grid-list button small { display: block; color: var(--faint); font-size: 10px; letter-spacing: 0.08em; margin-top: 2px }
+.grid-list button[aria-pressed="true"] .cap b { color: var(--accent) }
+.grid-list.text-only button .cap { padding: 10px 12px }
+
+/* 슬라이더 행 */
+.row { display: flex; align-items: center; gap: 12px; margin: 10px 0 }
+.row label { flex: 0 0 84px; font-size: 12px; color: var(--muted) }
+.row input[type=range] { flex: 1; min-width: 0; -webkit-appearance: none; appearance: none; height: 20px;
+  background: transparent; cursor: pointer }
+.row input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(--line-strong) }
+.row input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 12px; height: 12px;
+  margin-top: -5px; background: var(--accent); border: 0; border-radius: 0 }
+.row input[type=range]::-moz-range-track { height: 2px; background: var(--line-strong) }
+.row input[type=range]::-moz-range-thumb { width: 12px; height: 12px; background: var(--accent); border: 0; border-radius: 0 }
+.row input[type=number] { width: 68px; background: rgba(0, 0, 0, 0.35); color: var(--text);
+  border: 1px solid var(--line); border-radius: 0; padding: 5px 7px; font: inherit; font-size: 12px; text-align: right }
+.row input[type=number]:focus { border-color: var(--accent-line) }
+.row output { color: var(--muted) }
+
+/* 버튼 */
+.wide-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 14px;
+  padding: 11px; border: 1px solid var(--accent-line); border-radius: 0; background: var(--accent-soft);
+  color: var(--accent); font-weight: 700; font-size: 13px; letter-spacing: 0.04em; text-align: center;
+  transition: background 0.15s }
+.wide-btn:hover { background: rgba(232, 178, 92, 0.24) }
+.wide-btn[disabled] { opacity: 0.55; cursor: default }
+.wide-btn.sub { border-color: var(--line); background: rgba(235, 240, 248, 0.04); color: var(--muted) }
+.wide-btn.sub:hover { background: rgba(235, 240, 248, 0.09); color: var(--text) }
+.ghost-btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 0; background: transparent;
+  color: var(--muted); font-size: 12px; font-weight: 500; transition: color 0.15s, border-color 0.15s }
+.ghost-btn:hover { color: var(--text); border-color: var(--line-strong) }
+.ghost-btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-line) }
+
+/* 녹화 버튼의 REC 점 */
+#recordBtn::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: 0 0 auto }
+#recordBtn[disabled]::before { background: #e2604f; animation: recpulse 1s infinite }
+@keyframes recpulse { 50% { opacity: 0.25 } }
+
+/* 검사 패널 */
+#inspect .meta { font-size: 10.5px; color: var(--faint); letter-spacing: 0.22em; margin: 12px 0 4px }
+#inspect .formula { font-size: 12px; color: var(--muted); margin: 2px 0 10px; font-style: italic }
+#profilePlot { width: 100%; height: 96px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); border-radius: 0 }
+.passgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px }
+.passgrid button { padding: 8px 4px; border: 1px solid var(--line); border-radius: 0; background: rgba(235, 240, 248, 0.03);
+  font-size: 11px; text-align: center; transition: border-color 0.15s, background 0.15s }
+.passgrid button:hover { border-color: var(--line-strong) }
+.passgrid button span { display: block; color: var(--faint); font-size: 9px; letter-spacing: 0.14em; margin-bottom: 2px }
+.passgrid button[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent) }
+.passgrid button[aria-pressed="true"] span { color: var(--accent) }
+
+/* 경로 목록 */
+#pathlist ul { margin: 8px 0 0; padding: 0 }
+#pathlist li { display: flex; align-items: center; gap: 6px; list-style: none; padding: 7px 2px;
+  border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted) }
+#pathlist li .t { flex: 1 }
+#pathlist p { color: var(--muted) }
+
+/* 다이얼로그 */
+dialog { border: 1px solid var(--line-strong); border-radius: 0; padding: 0; color: var(--text);
+  background: rgba(10, 13, 18, 0.96); max-width: min(680px, calc(100vw - 32px)); width: 100% }
+dialog::backdrop { background: rgba(4, 6, 9, 0.82) }
+dialog .body { padding: 22px 24px }
+dialog video { width: 100%; display: block; background: #000; border: 1px solid var(--line) }
+dialog h2 { margin: 0 0 14px; font-size: 15px; font-weight: 800; letter-spacing: 0.1em }
+dialog kbd { border: 1px solid var(--line-strong); border-radius: 0; padding: 1px 6px; font: 11px CloudKO;
+  margin: 0 1px; color: var(--muted) }
+dialog table { border-collapse: collapse; width: 100%; font-size: 13px }
+dialog td { padding: 7px 4px; vertical-align: top; border-bottom: 1px solid var(--line) }
+dialog tr:last-child td { border-bottom: 0 }
+dialog td:first-child { white-space: nowrap; color: var(--text); font-weight: 600; width: 118px }
+dialog td:last-child { color: var(--muted) }
+dialog a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-line) }
+
+/* 토스트·로딩 */
+#toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  padding: 9px 18px; z-index: 15; opacity: 0; transition: opacity 0.3s; pointer-events: none; font-size: 13px }
+#toast.show { opacity: 1 }
+#status { position: fixed; inset: 0; display: grid; place-items: center; background: var(--ink); z-index: 20;
+  transition: opacity 0.4s; font-size: 12px; letter-spacing: 0.3em; color: var(--muted) }
+#status.gone { opacity: 0; pointer-events: none }
+
+/* 모바일 */
+@media (max-width: 760px) {
+  header { flex-wrap: wrap; padding-top: max(8px, env(safe-area-inset-top)); row-gap: 4px }
+  footer { gap: 5px }
+  .tbtn { min-height: 42px; padding: 9px 11px }
+  .seg { order: 3; width: 100% }
+  .seg button { min-width: 0; flex: 1; border-top: 1px solid var(--line) }
+  .row label { flex-basis: 72px }
+  .sheet { bottom: calc(66px + env(safe-area-inset-bottom)); max-height: 64dvh }
+  .grid-list { gap: 6px }
+}
+
+/* 버튼 스트립: 붙어 있는 그룹 */
+.btnrow { display: inline-flex; align-items: center }
+.btnrow > .icon-btn + .icon-btn, .btnrow > .tbtn + .tbtn { border-left: 1px solid var(--line) }
+
+/* 일시정지 버튼 아이콘 전환 */
+#pauseBtn .ic-play { display: none }
+#pauseBtn.is-paused .ic-play { display: block }
+#pauseBtn.is-paused .ic-pause { display: none }
+#pauseBtn.is-paused { color: var(--accent) }

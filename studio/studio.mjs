@@ -116,7 +116,7 @@ ctx.seekTimeline = (v) => {
 
 ctx.setPaused = (p) => {
   ctx.paused = p;
-  $('#pauseBtn').textContent = p ? '▶' : '⏸';
+  $('#pauseBtn').classList.toggle('is-paused', p);
   $('#pauseBtn').setAttribute('aria-label', p ? '재생' : '일시정지');
   render();
 };

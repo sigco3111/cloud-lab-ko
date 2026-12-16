@@ -43,7 +43,7 @@ export function makeCapture(ctx) {
     rec.onstop = () => {
       recording = false;
       btn.disabled = false;
-      btn.textContent = '⏺ 12초 클립 녹화';
+      btn.textContent = '12초 클립 녹화';
       const ext = mime.includes('mp4') ? 'mp4' : 'webm';
       download(new Blob(chunks, { type: mime }), `cloud-lab-${ctx.state.cloud}-${ctx.state.seed}.${ext}`);
       toast('클립을 저장했습니다');
@@ -51,10 +51,10 @@ export function makeCapture(ctx) {
     ctx.setPaused(false);
     btn.disabled = true;
     let left = seconds;
-    btn.textContent = `⏺ 녹화 중… ${left}초`;
+    btn.textContent = `녹화 중 ${left}초`;
     const timer = setInterval(() => {
       left -= 1;
-      if (left > 0) btn.textContent = `⏺ 녹화 중… ${left}초`;
+      if (left > 0) btn.textContent = `녹화 중 ${left}초`;
     }, 1000);
     rec.start(250);
     setTimeout(() => { clearInterval(timer); rec.stop(); }, seconds * 1000);
