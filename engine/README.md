@@ -1,96 +1,77 @@
-# Cloud Lab renderer
+# Cloud Lab 엔진 참조
 
-Copy the entire `engine` folder next to your entry module and serve both over HTTP. The runtime uses WebGL 2 and native ES modules. It loads the GLSL and the noise tile relative to `index.mjs`. No installation, external requests or framework are required.
+[프로젝트 소개](../README.md) · [영문 원문](README.en.md)
 
-## Minimal integration
+`engine/` 폴더 전체를 웹 페이지의 모듈 옆에 복사해 HTTP로 제공하세요. 셰이더와 노이즈 타일은 `index.mjs` 옆에서 불러옵니다. WebGL 2와 브라우저 기본 ES 모듈 외에 설치할 의존성은 없습니다.
 
-```html
-<canvas id="view" width="1280" height="720"></canvas>
-<script type="module">
-  import {createCloudRenderer, scene, frame} from './engine/index.mjs';
+## 입력 설정
 
-  const canvas = document.querySelector('#view');
-  const clouds = await createCloudRenderer(canvas);
-  const state = scene({cloud: 'cumulus', lighting: 'gold', seed: 18});
-  const camera = frame(state.cloud, canvas.width / canvas.height);
+`scene()`에 다음 구름 키를 넘길 수 있습니다. 표시 이름은 한국어지만 키는 원본과 같습니다.
 
-  function animate(ms) {
-    clouds.draw(state, camera, ms / 1000);
-    requestAnimationFrame(animate);
-  }
-  requestAnimationFrame(animate);
-</script>
-```
+| 키 | 이름 | 형태 |
+| --- | --- | --- |
+| `cumulus` | 적운 | 상승하는 구름 덩어리 사이로 주변 공기가 파고듭니다. |
+| `cumulonimbus` | 적란운 | 깊은 상승 기류와 옆으로 뻗는 모루 모양의 상층부입니다. |
+| `cirrus` | 권운 | 얼음 결정이 가느다란 줄기와 떨어지는 섬유 모양을 이룹니다. |
+| `lenticular` | 렌즈운 | 굽은 렌즈 모양이 층층이 포개집니다. |
+| `mammatus` | 유방운 | 넓은 구름층 아래에 주머니 모양이 매달립니다. |
+| `stratocumulus` | 층적운 | 얕은 구름 덩어리가 끊어진 줄을 이룹니다. |
+| `supercell` | 슈퍼셀 | 회전하는 선반 모양과 낮은 벽구름을 그립니다. |
+| `sea` | 운해 | 물결치는 층 사이로 솟은 구름 기둥이 보입니다. |
 
-The engine owns the WebGL state of its canvas. For integration into a separate 3D renderer, use an independent canvas or OffscreenCanvas and upload its image as a background texture. The returned image is opaque, display-referred RGB. It already includes the sky, haze, tone mapping and lens pass. Avoid a second tone map. The renderer never installs event listeners or starts its own clock.
-
-## Inputs
-
-`clouds` and `lighting` export separate catalogs. Use the keys below when calling `scene`.
-
-| Cloud | Form |
-| --- | --- |
-| cumulus | Rising cells separated by entrained air |
-| cumulonimbus | Deep updrafts and a sheared anvil |
-| cirrus | Thin ice streamers and falling fibres |
-| lenticular | Curved, stacked wave lenses |
-| mammatus | Pouches beneath a broad canopy |
-| stratocumulus | Broken rows of shallow cells |
-| supercell | Rotating shelves and a lower wall cloud |
-| sea | Rolling deck with emergent towers |
-
-Light keys are `alpine`, `silver`, `dawn`, `gold`, `ember`, `storm` and `moon`. For a new light with its own angles, create a fresh scene or assign the new bearing and elevation along with the key.
+조명 키는 `alpine`, `silver`, `dawn`, `gold`, `ember`, `storm`, `moon`입니다. 새 조명의 각도까지 적용하려면 새 장면을 만들거나, 기존 장면에서 조명 키와 방위각·고도를 함께 바꾸세요.
 
 ```js
-import {lighting} from './engine/index.mjs';
-const {bearing, elevation} = lighting.silver;
-Object.assign(state, {lighting: 'silver', bearing, elevation});
+import { lighting } from './index.mjs';
+const { bearing, elevation } = lighting.silver;
+Object.assign(state, { lighting: 'silver', bearing, elevation });
 ```
 
-| Property | Studio range | Meaning |
+| 속성 | 원작 스튜디오 범위 | 의미 |
 | --- | --- | --- |
-| seed | 0 … 4294967295 | Unsigned 32-bit seed |
-| density | 0.15 … 2.5 | Extinction multiplier |
-| erosion | 0.25 … 2.2 | Edge breakup and porosity |
-| wind | 0 … 24 | Time multiplier. Zero freezes the volume. |
-| shear | −2 … 2 | Signed horizontal transport, stronger at the top |
-| lift | 0 … 2 | Convection amplitude |
-| swirl | 0 … 2 | Rotation and small eddies |
-| pass | 0 … 6 | Composite, distance field, density, sun visibility, direct light, primitives, voxels |
-| assembly | 0 … 1 | Fraction of the assembly animation for pass 5 |
-| slice | 0 … 1 | Section coordinate along Z in density and voxel views, Y in field view |
-| reveal | 0 … 1 | Screen fraction occupied by the diagnostic view |
-| bearing | −180 … 180 | Azimuth in degrees from +Z towards +X |
-| elevation | −35 … 89 | Light elevation in degrees |
-| scattering | 0.12 … 2 | Multiple scattering and diffuse fill |
-| rays | 0 … 3 | Volumetric and fine shaft intensity |
-| haze | 0 … 2.5 | Atmospheric depth |
-| exposure | −2.5 … 2.5 | Stops |
+| `seed` | 0–4294967295 | 부호 없는 32비트 시드 |
+| `density` | 0.15–2.5 | 소광 계수 배율 |
+| `erosion` | 0.25–2.2 | 가장자리의 불규칙함과 내부의 빈 공간 |
+| `wind` | 0–24 | 흐름의 시간 배율. 0이면 움직이지 않습니다. |
+| `shear` | −2–2 | 방향을 나타내는 부호가 있는 수평 흐름. 위쪽에서 더 강합니다. |
+| `lift` | 0–2 | 대류 강도 |
+| `swirl` | 0–2 | 회전과 작은 소용돌이 |
+| `pass` | 0–6 | 합성, 거리장, 밀도, 태양광 투과, 직접광, 기본 도형, 복셀 |
+| `assembly` | 0–1 | 패스 5의 조립 진행률 |
+| `slice` | 0–1 | 단면 좌표. 밀도·복셀 보기에서는 Z축, 거리장 보기에서는 Y축입니다. |
+| `reveal` | 0–1 | 진단 화면이 차지하는 비율 |
+| `bearing` | −180–180 | +Z에서 +X 방향으로 잰 방위각(도) |
+| `elevation` | −35–89 | 광원의 고도각(도) |
+| `scattering` | 0.12–2 | 다중 산란과 확산광 |
+| `rays` | 0–3 | 볼륨과 미세 빛줄기의 강도 |
+| `haze` | 0–2.5 | 대기 연무의 깊이 |
+| `exposure` | −2.5–2.5 | 노출 스톱 |
 
-Use `frame(cloud, aspect)` for the authored view, or `orbit(target, distance, yaw, pitch, fov)` for a custom camera. A camera is a plain object with `position: [x,y,z]` in kilometres, `yaw`, `pitch` and optional `roll` in radians, and `fov` in vertical degrees. Y is up. The camera looks along +Z at zero rotation. Each cloud exposes its centre of interest in `clouds[id].focus`.
+`frame(cloud, aspect)`로 기본 시점을 잡거나 `orbit(target, distance, yaw, pitch, fov)`로 자체 카메라를 만드세요. 카메라의 `position: [x,y,z]`는 km, `yaw`·`pitch`·선택값 `roll`은 라디안, `fov`는 수직 시야각(도)입니다. Y축이 위쪽이고 회전이 0이면 +Z를 봅니다. 각 구름의 관심 지점은 `clouds[id].focus`입니다.
 
-## Render calls
+## 렌더링 API
 
-* `renderer.draw(state, camera, seconds, {quality: 1, accumulate: true, history: 0.88})` returns the canvas. Quality 0 favours motion, 1 favours live detail and 2 favours stills. Camera and appearance edits clear the temporal history. Pass `accumulate: false` on a time jump.
-* `renderer.still(state, camera, seconds, 8)` resets history and integrates eight jittered passes at the canvas dimensions. For a 4K frame, set width to 3840 and height to 2160 before calling it.
-* `renderer.dispose()` releases the engine's GPU resources. Recreate it after context loss.
+- `renderer.draw(state, camera, seconds, {quality: 1, accumulate: true, history: 0.88})`는 캔버스를 반환합니다. `quality: 0`은 움직임, `1`은 실시간 세부 묘사, `2`는 정지 이미지에 맞춘 설정입니다. 카메라나 장면을 바꾸면 누적 이력이 리셋됩니다. 시간을 건너뛸 때는 `accumulate: false`를 넘기세요.
+- `renderer.still(state, camera, seconds, 8)`은 이력을 지우고 샘플 위치를 조금씩 바꾼 8개 패스를 캔버스 크기로 누적합니다. 4K 이미지가 필요하면 미리 가로 3840, 세로 2160으로 지정하세요.
+- `renderer.dispose()`는 GPU 자원을 해제합니다. WebGL 컨텍스트가 유실되면 렌더러를 다시 만드세요.
 
-## Time and inspection
+엔진은 캔버스의 WebGL 상태를 전담합니다. 다른 엔진에 연결할 때는 별도 캔버스나 `OffscreenCanvas`에 그린 뒤 배경 텍스처로 업로드하세요. 출력은 불투명하고 디스플레이 출력에 맞게 변환된 RGB 값으로, 하늘·연무·톤 매핑·렌즈 효과가 적용되어 있습니다. 톤 매핑을 다시 적용하지 마세요. 엔진 자체가 이벤트 리스너를 추가하거나 시계를 시작하지는 않습니다.
 
-A scene has no implicit clock. The renderer samples a deformation of the density and lighting coordinates, with secondary erosion moving at three scales. For interactive speed control, keep `wind: 1` and integrate a simulation clock with `seconds += dt * speed`. For a movie, pass `frameIndex / fps` and call `renderer.still(state, camera, seconds, 3)` once per frame.
+## 시간과 디버그 화면
 
-Set `pass: 2, slice: 0.44` for a section through the eroded volume. Warm colours mark the intersection, blue shows mass beyond it. Pass 1 contours the coarse distance field. The grid is drawn in world space. Pass 3 maps cached optical thickness to colour. Pass 4 removes the multiple-scattering and fill terms. Set `reveal: 0.5` to compare the selected pass on the left with the complete image on the right.
+장면에는 자동으로 흐르는 시간이 없습니다. 렌더러는 밀도와 조명 좌표를 변형하고, 세 가지 공간 규모에서 세부 침식을 움직입니다. 대화형 속도 조절은 `wind: 1`로 두고 `seconds += dt * speed`로 시간을 누적하세요. 영상을 만들 때는 프레임마다 `frameIndex / fps`를 전달하고 `renderer.still(state, camera, seconds, 3)`을 한 번 호출합니다.
 
-### Inspect the data
+- 패스 1: 저해상도 거리장의 등고선입니다. 격자는 월드 공간에 그립니다.
+- 패스 2: 침식과 움직임을 적용한 밀도입니다. `slice: 0.44`로 자르면 교차하는 부분은 따뜻한 색, 단면 뒤에 남은 밀도는 파란색입니다.
+- 패스 3: 캐시에 저장한 광학 깊이를 색으로 표시합니다. 태양 방향을 따라 그린 선은 광학 깊이에 따라 감쇠됩니다.
+- 패스 4: 다중 산란과 확산광을 제외한 직접광입니다. `reveal: 0.5`로 왼쪽의 진단 화면을 오른쪽 최종 합성과 비교합니다.
+- 패스 5: 원본 시드가 만든 타원체의 중심과 반지름으로 고리를 그립니다. `assembly`는 떨어진 고리를 모아 원래 위치와 크기에 맞춥니다.
+- 패스 6: 160 × 112 × 160 밀도 텍스처의 샘플을 투영합니다. 패스 1·5·6은 바람에 따른 이동이 적용되기 전의 구조를 보여 줍니다.
 
-Pass 5 renders parametric rings from the exact ellipsoid centres and radii emitted by the seed recipe. The assembly control separates the centres and scales the rings before settling them at their original values. Pass 1 shows the smooth union sampled on the coarse grid. Pass 6 projects samples from the 160 × 112 × 160 density texture. These three views show the construction space before advection. Pass 2 adds motion and fine erosion, with an optional cutaway. In pass 3, lines run along the direction of the sun and are attenuated using the optical depth cache.
+`renderer.profile()`은 렌더링 후 GPU에서 한 줄의 샘플 256개를 읽습니다. `lobes`는 중심 XYZ, 반지름 XYZ, 경계 혼합 폭 순으로 실수 7개씩 묶입니다. `values`는 거리, 밀도, 빛의 투과율, 빛이 닿은 밀도를 바이트 4개로 묶습니다. 각 바이트를 255로 나눈 뒤 첫 채널은 `(x − 0.5) × 1.68`로 km 단위로 바꿉니다. 샘플 방향은 구조 보기에서 X축, 음영 보기에서 입사광 방향입니다. 카메라에 따라 더해지는 세부 묘사 이전의 저장된 값입니다. 나중에 다시 쓸 경우 배열을 복사하세요. GPU 값을 읽으면 렌더링이 잠시 멈출 수 있으므로 원작 스튜디오는 검사 창이 열려 있을 때만 프로필을 요청합니다.
 
-After drawing, `renderer.profile()` reads one 256-sample line from the GPU. The returned `lobes` array holds groups of seven floats (centre XYZ, radii XYZ and blend width). Each group of four bytes in `values` encodes distance, density, light transmittance and illuminated mass. Divide bytes by 255, then convert the first channel to kilometres with `(x − 0.5) × 1.68`. The sample axis is X for the construction views and the incident light direction for the shading views. Samples describe the stored fields, before camera-dependent detail. Copy the array if you need to retain it. GPU readback can stall drawing, so the studio only requests a profile when the inspector is open.
+## 빛의 계산
 
-## How the light is built
+CPU에서 시드별로 타원체 거리장을 만듭니다. GPU가 160 × 112 × 160 밀도 볼륨을 깎고, 다음 단계에서 빛 방향의 투과와 위아래에서 들어오는 확산광을 96 × 72 × 96 캐시에 적분합니다. 빛이 닿은 밀도의 밉맵으로 주변 구름 덩어리에서 들어오는 빛을 추정합니다. 카메라 패스는 미세 침식, 국소 그림자와 Beer–Lambert 투과를 계산합니다. 다중 산란은 점차 넓어지는 위상 함수와 줄어드는 광학 깊이로 근사합니다. 마지막 렌즈 패스는 투과율 이미지에서 빛줄기를 만들고 블룸과 그레인을 섞습니다.
 
-The CPU builds an ellipsoidal distance field per seed. A GPU pass carves its 160 × 112 × 160 density volume. Another pass integrates visibility along the light direction and builds diffuse upper and lower visibility cones in a 96 × 72 × 96 cache. Mip levels of illuminated mass estimate light arriving from neighbouring lobes. The camera pass resolves fine erosion, local shadows and Beer–Lambert transmission. Multiple scattering uses successively broader phase terms and reduced optical depths. A separate integration samples shadows in the air. The lens pass uses the transmittance image for fine shafts, with a soft bloom and grain.
-
-These are real-time approximations. The light cache follows advected geometry and resolves fine motion in the camera pass. A dense core can still become opaque. Wide layers use mirrored tiles with distant haze. The same seed reproduces the same form, with small pixel differences possible across GPU drivers.
-
-The optional Node script `node engine/noise.mjs` regenerates `cells.dat` locally.
+실시간 근사이므로 밀도가 높은 중심부는 불투명해질 수 있습니다. 넓은 구름층은 반전한 타일과 먼 곳의 연무로 이어집니다. 같은 시드는 같은 형태를 만들지만 GPU 드라이버에 따라 픽셀은 조금씩 달라질 수 있습니다. 필요하면 `node engine/noise.mjs`로 `cells.dat`를 다시 만들 수 있습니다.

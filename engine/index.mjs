@@ -60,7 +60,7 @@ void main(){
 }`;
 async function source(name){
   const response=await fetch(new URL(name,import.meta.url));
-  if(!response.ok)throw Error('Cloud Lab could not load '+name);
+  if(!response.ok)throw Error('Cloud Lab이 '+name+' 파일을 불러오지 못했습니다');
   return name.endsWith('.dat')?new Uint8Array(await response.arrayBuffer()):response.text();
 }
 const shapeSize=[160,112,160],lightSize=[96,72,96];
@@ -69,7 +69,7 @@ const shapeSize=[160,112,160],lightSize=[96,72,96];
 export async function createCloudRenderer(canvas){
   const gl=canvas.getContext('webgl2',{alpha:false,depth:false,antialias:false,
     preserveDrawingBuffer:true,powerPreference:'high-performance'});
-  if(!gl)throw Error('Cloud Lab needs WebGL 2. Enable graphics acceleration and reload.');
+  if(!gl)throw Error('Cloud Lab에는 WebGL 2가 필요합니다. 그래픽 가속을 켠 뒤 새로고침하세요.');
   const [shared,bake,trace,cells]=await Promise.all(['volume.glsl','bake.glsl','trace.glsl','cells.dat'].map(source));
   const resources=[];
   function make(type){
@@ -99,7 +99,7 @@ export async function createCloudRenderer(canvas){
       gl.useProgram(prog);
       for(const [key,[loc,type]] of Object.entries(uniforms)){
         const value=values[key];
-        if(value===undefined)throw Error('Missing uniform '+key);
+        if(value===undefined)throw Error('유니폼이 없습니다: '+key);
         if(type===gl.FLOAT)gl.uniform1f(loc,value);
         else if(type===gl.FLOAT_VEC3)gl.uniform3fv(loc,value);
         else if(type===gl.FLOAT_VEC2)gl.uniform2fv(loc,value);
@@ -155,7 +155,7 @@ export async function createCloudRenderer(canvas){
     for(let z=0;z<size[2];z+=4){
       for(let a=0;a<4;a++)gl.framebufferTextureLayer(F,attachments[a],tex,0,z+a);
       if(z===0&&gl.checkFramebufferStatus(F)!==gl.FRAMEBUFFER_COMPLETE)
-        throw Error('Cannot render volume slices on this WebGL device.');
+        throw Error('이 WebGL 기기에서는 볼륨 슬라이스를 렌더링할 수 없습니다.');
       values.slice=z;
       use(values);
       triangle();
