@@ -15,13 +15,13 @@ export function checkStability(renderer,canvas,{scene},flight){
     camera.pitch+=.065;
     renderer.still(light,camera,10+6*u,3);
     gl.readPixels(x,y,16,13,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
-    if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL readback failed');
+    if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL 읽기에 실패했습니다');
     let total=0;
     for(let i=0;i<pixels.length;i+=4)total+=.299*pixels[i]+.587*pixels[i+1]+.114*pixels[i+2];
     return Math.round(total/(16*13));
   });
   const jump=Math.max(...values.slice(1).map((v,i)=>Math.abs(v-values[i])));
   if(Math.min(...values)<115||Math.max(...values)>190||jump>12)
-    throw Error('Unstable wisp · '+values.join(' '));
+    throw Error('불안정한 구름 조각 · '+values.join(' '));
   return {values,jump};
 }
